@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance</title>
+</head>
+<body>
+
+<h2>Mark Attendance</h2>
+
+<select id="student"></select>
+<input type="date" id="date">
+<select id="status">
+    <option value="true">Present</option>
+    <option value="false">Absent</option>
+</select>
+
+<button onclick="markAttendance()">Submit</button>
+
+<script>
+fetch('/api/students/')
+.then(res => res.json())
+.then(data => {
+    let dropdown = document.getElementById('student');
+    data.forEach(s => {
+        dropdown.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+});
+
+function markAttendance() {
+    let data = {
+        student: document.getElementById('student').value,
+        date: document.getElementById('date').value,
+        status: document.getElementById('status').value === "true"
+    };
+
+    fetch('/api/attendance/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => alert("Attendance Marked"));
+}
+</script>
+
+</body>
+</html>
